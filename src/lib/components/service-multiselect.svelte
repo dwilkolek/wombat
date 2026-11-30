@@ -19,18 +19,6 @@
 			return bT - aT;
 		})
 	);
-	// let services = $derived(
-	// 	serviceStore.getServices($activeCluser).then((services) => {
-	// 		return services.toSorted((a, b) => {
-	// 			const aT = tracked_names.includes(a.name) ? 1 : 0;
-	// 			const bT = tracked_names.includes(b.name) ? 1 : 0;
-	// 			if (bT - aT === 0) {
-	// 				return a.name.localeCompare(b.name);
-	// 			}
-	// 			return bT - aT;
-	// 		});
-	// 	})
-	// );
 
 	const select = (app: EcsService) => {
 		serviceStore.selectService(app);
@@ -43,6 +31,10 @@
 		open = !open;
 		if (!open) {
 			inputValue = '';
+		} else {
+			setTimeout(() => {
+				inputElement?.focus();
+			}, 0);
 		}
 	};
 </script>
@@ -127,73 +119,94 @@
 								bind:this={inputElement}
 							/>
 						</div>
-						<div class="overflow-auto max-h-[250px]">
-							{#await services}
-								loading
-							{:then services}
-								{#each services.filter((a) => a.name.includes(inputValue)) as o (o.arn)}
-									<!-- svelte-ignore a11y_click_events_have_key_events -->
-									<!-- svelte-ignore a11y_no_static_element_interactions -->
-									<div
-										class="cursor-pointer w-full hover:bg-base-300"
-										onclick={() => {
-											select(o);
-											inputValue = '';
-										}}
-									>
-										<div
-											class="flex w-full items-center p-1 border-transparent border-l-2 relative"
-										>
-											<div class="w-full items-center flex">
-												<div class="mx-2 leading-6 flex items-center gap-1">
-													{#if $selectedServices.some((selected) => selected.name == o.name)}
-														<svg
-															xmlns="http://www.w3.org/2000/svg"
-															viewBox="0 0 20 20"
-															fill="currentColor"
-															class="w-4 h-4 text-lime-400"
-														>
-															<path
-																fill-rule="evenodd"
-																d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-																clip-rule="evenodd"
-															/>
-														</svg>
-													{:else}
-														<svg
-															xmlns="http://www.w3.org/2000/svg"
-															viewBox="0 0 20 20"
-															fill="currentColor"
-															class="w-4 h-4"
-														>
-															<path
-																fill-rule="evenodd"
-																d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-																clip-rule="evenodd"
-															/>
-														</svg>
-													{/if}
-													{#if tracked_names.includes(o.name)}
-														<svg
-															xmlns="http://www.w3.org/2000/svg"
-															viewBox="0 0 20 20"
-															fill="currentColor"
-															class="w-3 h-3 text-warning"
-														>
-															<path
-																fill-rule="evenodd"
-																d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z"
-																clip-rule="evenodd"
-															/>
-														</svg>
-													{/if}
-													{o.name}
-												</div>
+						<div class="overflow-auto max-h-62.5">
+							{#each services.filter((a) => a.name.includes(inputValue)) as o (o.arn)}
+								{@const selected = $selectedServices.some((selected) => selected.name == o.name)}
+								<div
+									tabindex={0}
+									class="cursor-pointer w-full hover:bg-base-300 focus:bg-base-300 outline-none focus:border-r-secondary focus:border-r-2"
+									onclick={() => {
+										select(o);
+										inputValue = '';
+									}}
+									role="option"
+									aria-selected={selected}
+									onkeydown={(e) => {
+										const targetEl = e.target;
+										switch (e.key) {
+											case 'Enter':
+												e.preventDefault();
+												serviceStore.selectService(o);
+												break;
+											case 'ArrowDown':
+												e.preventDefault();
+												if (targetEl instanceof Element) {
+													(targetEl.nextElementSibling as HTMLElement)?.focus();
+												}
+												break;
+											case 'ArrowUp':
+												e.preventDefault();
+												if (targetEl instanceof Element) {
+													(targetEl.previousElementSibling as HTMLElement)?.focus();
+												}
+												break;
+											case 'Escape':
+												e.preventDefault();
+												toggle();
+												break;
+										}
+									}}
+								>
+									<div class="flex w-full items-center p-1 border-transparent border-l-2 relative">
+										<div class="w-full items-center flex">
+											<div class="mx-2 leading-6 flex items-center gap-1">
+												{#if selected}
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 20 20"
+														fill="currentColor"
+														class="w-4 h-4 text-lime-400"
+													>
+														<path
+															fill-rule="evenodd"
+															d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+															clip-rule="evenodd"
+														/>
+													</svg>
+												{:else}
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 20 20"
+														fill="currentColor"
+														class="w-4 h-4"
+													>
+														<path
+															fill-rule="evenodd"
+															d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+															clip-rule="evenodd"
+														/>
+													</svg>
+												{/if}
+												{#if tracked_names.includes(o.name)}
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 20 20"
+														fill="currentColor"
+														class="w-3 h-3 text-warning"
+													>
+														<path
+															fill-rule="evenodd"
+															d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z"
+															clip-rule="evenodd"
+														/>
+													</svg>
+												{/if}
+												{o.name}
 											</div>
 										</div>
 									</div>
-								{/each}
-							{/await}
+								</div>
+							{/each}
 						</div>
 					</div>
 				</div>
