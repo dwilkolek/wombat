@@ -194,3 +194,9 @@ export type LogFilter = {
 	services: string[];
 	label: string;
 };
+
+export enum Tag {
+	std,
+	dots,
+	ext
+}
