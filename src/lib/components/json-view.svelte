@@ -4,6 +4,7 @@
 	import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 	import { readable, type Readable } from 'svelte/store';
 	import { format } from 'date-fns';
+	import { Tag } from '#lib/types.ts';
 
 	interface Props {
 		log: Readable<object | undefined>;
@@ -13,11 +14,6 @@
 
 	let { log, propPrefix, createFilter }: Props = $props();
 
-	enum Tag {
-		std,
-		dots,
-		ext
-	}
 	function getReducerAcc(): {
 		lines: { line: string; tag: Tag }[];
 		sinceLastSpecial: number;
@@ -74,7 +70,7 @@
 	);
 	let compactStacktrace = $state(true);
 
-	let activeTags = $derived(compactStacktrace ? [Tag.std, Tag.dots] : [Tag.ext, Tag.std]);
+	let activeTags = $derived<Tag[]>(compactStacktrace ? [Tag.std, Tag.dots] : [Tag.ext, Tag.std]);
 
 	$effect(() => {
 		log.subscribe((logArg) => {
@@ -143,6 +139,7 @@
 									{@const stacktraceLines = value
 										.split('\n')
 										.map((line) => {
+											console.log(JSON.parse(JSON.stringify(line)));
 											let formatted = line
 												.replaceAll('<s', '&lt;')
 												.replaceAll('\t', '&nbsp;&nbsp;&nbsp;&nbsp;');
@@ -166,7 +163,7 @@
 										})
 										.reduce((acc, line, li, arr) => {
 											acc.sinceLastSpecial++;
-											let tag = Tag.ext;
+											let tag: Tag = Tag.ext;
 											const lastLines = [
 												acc.lines.at(-1),
 												acc.lines.at(-2),

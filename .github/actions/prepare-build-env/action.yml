@@ -13,6 +13,14 @@ runs:
       with:
         node-version: 22
         cache: 'pnpm'
+    - name: Install frontend dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+    - name: Check frontend
+      shell: bash
+      run: |
+        pnpm check
+        pnpm lint
     # - name: install Rust (macos universal)
     #   uses: dtolnay/rust-toolchain@nightly
     #   if: matrix.platform == 'macos-universal'
@@ -38,11 +46,3 @@ runs:
       uses: swatinem/rust-cache@v2
       with:
         workspaces: './src-tauri -> target'
-    - name: install frontend dependencies
-      shell: bash
-      run: pnpm install --frozen-lockfile
-    - name: lint
-      shell: bash
-      run: |
-        pnpm lint
-        pnpm check
